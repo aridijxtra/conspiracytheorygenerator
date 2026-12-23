@@ -1,0 +1,32 @@
+name: Foto's ophalen
+on:
+  workflow_dispatch:
+    inputs:
+      aantal:
+        description: Aantal foto's per categorie (maximaal 60)
+        default: "20"
+permissions:
+  contents: write
+concurrency: fotos
+jobs:
+  ophalen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pillow<13" "opencv-python-headless<5" "numpy<3"
+      - run: python tools/fotos_ophalen.py
+        env:
+          AANTAL: ${{ inputs.aantal }}
+      - name: Opslaan in de repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nieuw
+          git diff --cached --quiet && { echo "Niets nieuws"; exit 0; }
+          git commit -m "Nieuwe foto's om te beoordelen"
+          git pull --rebase
+          git push
