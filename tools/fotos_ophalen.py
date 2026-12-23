@@ -1,6 +1,6 @@
 """Zoekt rechtenvrije foto's (alleen CC0 en publiek domein) en zet ze in nieuw/.
 Opnieuw starten mag: foto's die al eens gevonden zijn, worden overgeslagen."""
-import hashlib, io, json, os, re, time, urllib.parse, urllib.request
+import hashlib, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image, ImageOps
@@ -20,19 +20,46 @@ Image.MAX_IMAGE_PIXELS = 80_000_000
 FACES = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
 
 
+START = time.monotonic()
+BUDGET = 20 * 60          # na 20 minuten stoppen en bewaren wat er is
+DELAY, LAST, FAILS = {}, {}, {}
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
 def fetch(url, limit=25_000_000):
-    for attempt in range(3):
+    """Haalt een adres op, met per site een pauze die langer wordt als de site ons afremt."""
+    host = urllib.parse.urlsplit(url).hostname or ""
+    if FAILS.get(host, 0) >= 8:
+        raise RuntimeError(f"{host} overgeslagen na te veel fouten")
+    for attempt in range(2):
+        wait = LAST.get(host, 0) + DELAY.get(host, 1.0) - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        LAST[host] = time.monotonic()
         try:
             req = urllib.request.Request(url, headers={"User-Agent": AGENT})
-            with urllib.request.urlopen(req, timeout=40) as r:
+            with urllib.request.urlopen(req, timeout=15) as r:
                 data = r.read(limit + 1)
             if len(data) > limit:
                 raise ValueError("bestand te groot")
+            FAILS[host] = 0
             return data
         except urllib.error.HTTPError as e:
-            if e.code not in (429, 500, 502, 503) or attempt == 2:
-                raise
-            time.sleep(15 * (attempt + 1))
+            if e.code == 429 and attempt == 0:
+                DELAY[host] = min(8, DELAY.get(host, 1.0) * 2)
+                after = e.headers.get("Retry-After", "")
+                pause = min(30, int(after) if after.isdigit() else 10)
+                log(f"  {host} remt af (429), {pause} s wachten")
+                time.sleep(pause)
+                continue
+            FAILS[host] = FAILS.get(host, 0) + 1
+            raise RuntimeError(f"{host} HTTP {e.code}")
+        except OSError as e:
+            FAILS[host] = FAILS.get(host, 0) + 1
+            raise RuntimeError(f"{host} {type(e).__name__}")
 
 
 def commons(term):
@@ -86,7 +113,12 @@ def main():
     known = json.loads(index.read_text("utf-8")) if index.exists() else []
     seen = {k["pagina"] for k in known}
     hashes = {k["id"] for k in known}
-    for cat, terms in CATEGORIES.items():
+    names = list(CATEGORIES)
+    for ci, (cat, terms) in enumerate(CATEGORIES.items()):
+        # Eerlijk verdelen: elke categorie krijgt een deel van de resterende tijd
+        now = time.monotonic()
+        deadline = now + max(0, START + BUDGET - now) / (len(names) - ci)
+        log(f"== {cat}")
         got, skipped = 0, {}
         def skip(why): skipped[why] = skipped.get(why, 0) + 1
         # Per zoekterm een quotum, zodat niet alles van de eerste term komt
@@ -98,13 +130,14 @@ def main():
                 try:
                     found.append(list(source(term)))
                 except Exception as e:
-                    print(f"::warning::{source.__name__} '{term}': {e}")
+                    log(f"::warning::{source.__name__} '{term}': {e}")
             mixed = [x for i in range(50) for f in found for x in f[i:i + 1]]
+            log(f"  '{term}':", [len(f) for f in found], "gevonden")
             lists.append((term, iter(mixed)))
         for limit in (quota, WANTED):  # tweede ronde vult tekorten aan
             for term, results in lists:
                 n = 0
-                while got < WANTED and n < limit:
+                while got < WANTED and n < limit and time.monotonic() < deadline:
                     r = next(results, None)
                     if r is None:
                         break
@@ -113,10 +146,9 @@ def main():
                         continue
                     seen.add(key)
                     try:
-                        time.sleep(.5)
                         data, why = process(fetch(r["img"]), cat == "lageresolutie")
                     except Exception as e:
-                        skip(type(e).__name__); continue
+                        log("  mislukt:", e); skip("mislukt"); continue
                     if why:
                         skip(why); continue
                     pid = cat[:4] + hashlib.sha1(data).hexdigest()[:8]
@@ -128,7 +160,7 @@ def main():
                                   "licentie": r["licentie"], "pagina": key})
                     got += 1; n += 1
         index.write_text(json.dumps(known, ensure_ascii=False, indent=1), "utf-8")
-        print(f"{cat}: {got} foto's, overgeslagen: {skipped}")
+        log(f"{cat}: {got} foto's, overgeslagen: {skipped}")
 
 
 if __name__ == "__main__":
