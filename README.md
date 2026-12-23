@@ -29,6 +29,13 @@ Geen installatie, geen bouwstap: gewone HTML, CSS en JavaScript.
 
 Gebruik alleen foto's die je mag publiceren.
 
+## Veel foto's tegelijk ophalen
+
+Ga naar **Actions > Foto's ophalen > Run workflow** en vul in hoeveel foto's je per
+categorie wilt. Het script zoekt alleen foto's in het publieke domein of met CC0 en zet
+ze in `nieuw/`. Ze verschijnen pas op de site als ze zijn bekeken, beschreven en in
+`photos.js` staan. De zoektermen staan bovenin `tools/fotos_ophalen.py`.
+
 ## Lokaal bekijken
 
 Dubbelklik op `index.html`. Alles werkt dan, behalve delen: dat staat de browser
