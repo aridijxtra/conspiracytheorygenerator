@@ -1,0 +1,68 @@
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"New Rocker";src:url(fonts/new_rocker.ttf);font-display:swap}
+:root{--ink:#111;--soft:#5c5c5c;--line:#d5d5d5;--paper:#fff;--red:#e1061b;--marker:#ffe94a;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 Archivo,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #1463ff;outline-offset:2px}
+.layout{max-width:1120px;margin:0 auto;padding:0 16px}
+.received{margin:16px 0 0;padding:10px 14px;background:var(--ink);color:#fff;font-weight:600}
+.masthead{padding-top:16px;border-bottom:3px solid var(--ink)}
+.paper{margin:0;font:400 clamp(30px,9vw,54px)/1.05 "New Rocker",serif;text-align:center}
+.dateline{display:flex;justify-content:space-between;gap:12px;margin:8px 0 6px;font-size:13px;color:var(--soft)}
+h1{margin:18px 0 10px;font-size:clamp(31px,8.4vw,54px);line-height:1.02;font-weight:850;font-stretch:72%;letter-spacing:-.005em;text-wrap:balance;overflow-wrap:break-word}
+.story{margin:0 0 16px;font-size:19px;line-height:1.45;max-width:60ch}
+figure{margin:0}
+canvas{display:block;width:100%;height:auto;background:#ddd}
+figcaption{margin:8px 0 0;font-style:normal;color:var(--soft)}
+.reveal{display:block;width:100%;margin:16px 0 0;padding:14px 16px;min-height:52px;background:var(--marker);border:0;border-radius:0;font-weight:750;font-size:18px;text-align:left}
+.reveal:hover{background:#ffdf0f}
+.lesson{padding:20px 0 4px}
+.lesson h2{margin:0 0 8px;font-size:26px;line-height:1.1;font-weight:800;font-stretch:80%}
+.fact{margin:0 0 16px;max-width:62ch}
+.lesson ol{list-style:none;margin:0 0 18px;padding:0}
+.lesson li{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.lesson li p{margin:0;max-width:60ch}
+.lesson li .quote{font-weight:700}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;background:var(--marker);font-weight:800;font-size:16px;line-height:1;font-stretch:100%;letter-spacing:0;font-style:normal;color:var(--ink)}
+.hl{background:linear-gradient(var(--marker),var(--marker));color:var(--ink);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+h1 .num,figcaption .num{margin-right:8px;vertical-align:middle}
+.actions{position:sticky;bottom:0;z-index:2;display:flex;gap:10px;margin:18px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+.actions button,.plain{flex:1;min-height:50px;padding:10px 12px;border:2px solid var(--ink);background:#fff;font-weight:700;border-radius:4px}
+.actions .primary{flex:1.35;background:var(--ink);color:#fff}
+.actions button:hover:not(:disabled),.plain:hover{background:#efefef}
+.actions .primary:hover{background:#333!important}
+.plain{padding-inline:20px}
+aside{padding:26px 0 48px}
+.listhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:3px solid var(--ink)}
+.listhead h2{margin:0;font-size:23px;font-weight:800;font-stretch:80%}
+.tabs{display:flex}
+.tabs button{min-height:40px;padding:6px 12px;border:1px solid var(--ink);background:#fff;font-size:15px}
+.tabs button+button{border-left:0}
+.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+#list{list-style:none;margin:0;padding:0}
+#list li{padding:14px 0 8px;border-bottom:1px solid var(--line)}
+#list li.current .title{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:4px}
+.open{display:grid;grid-template-columns:84px 1fr;gap:12px;width:100%;padding:0;border:0;background:none;text-align:left}
+.open img{width:84px;height:63px;object-fit:cover;background:#ddd}
+.open .title{display:block;font-weight:750;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.open:hover .title{color:#a80010}
+.open time{display:block;margin-top:3px;font-size:13px;color:var(--soft)}
+.row{display:flex;gap:4px;margin:4px 0 0 88px}
+.row button{min-height:44px;padding:6px 10px;border:0;background:none;font-size:15px;font-weight:600;border-radius:4px}
+.row button:hover{background:#efefef}
+.row [aria-pressed=true]{background:var(--marker)}
+.row .del{margin-left:auto;color:#b00014}
+.empty{padding:22px 0;margin:0;color:var(--soft)}
+.note{margin:14px 0 0;font-size:14px;color:var(--soft)}
+.toast{position:fixed;z-index:5;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;background:var(--ink);color:#fff;border-radius:4px}
+.toast button{border:0;background:none;color:var(--marker);font-weight:750;min-height:32px;padding:0 4px}
+@media(min-width:900px){
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:48px}
+  .masthead{padding-top:22px}
+  .actions{margin-inline:0;padding-inline:0}
+  aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:30px 0 18px}
+  #list{overflow-y:auto;overscroll-behavior:contain;padding-right:8px;min-height:0}
+  .toast{bottom:28px}
+}

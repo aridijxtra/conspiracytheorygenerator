@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conspiracy Theory Generator</title>
+<meta name="description" content="A satirical generator that shows how easily a photo becomes 'proof'.">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='9' fill='none' stroke='%23e1061b' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <main>
+    <p id="received" class="received" hidden>Someone sent you this story. Do you believe it?</p>
+    <article id="article">
+      <header class="masthead">
+        <p class="paper">The Conspiracy Times</p>
+        <p class="dateline"><span id="date"></span><span>Satire. Every word is made up.</span></p>
+      </header>
+      <h1 id="headline"></h1>
+      <p id="story" class="story"></p>
+      <figure>
+        <canvas id="photo" width="1200" height="900" role="img"></canvas>
+        <figcaption id="source"></figcaption>
+      </figure>
+      <button id="reveal" class="reveal" type="button" aria-expanded="false" aria-controls="lesson">What does this photo really prove?</button>
+      <section id="lesson" class="lesson" hidden>
+        <h2>Nothing. Here is how it fooled you.</h2>
+        <p id="fact" class="fact"></p>
+        <ol id="tricks"></ol>
+        <button id="swap" class="plain" type="button">Same photo, different story</button>
+      </section>
+    </article>
+    <div class="actions">
+      <button id="generate" type="button" class="primary">Generate</button>
+      <button id="keep" type="button">Keep</button>
+      <button id="share" type="button">Share</button>
+    </div>
+  </main>
+  <aside aria-labelledby="listTitle">
+    <div class="listhead">
+      <h2 id="listTitle">Your theories</h2>
+      <div class="tabs">
+        <button id="tabAll" type="button" aria-pressed="true"></button>
+        <button id="tabKept" type="button" aria-pressed="false"></button>
+      </div>
+    </div>
+    <ul id="list"></ul>
+    <p id="empty" class="empty" hidden></p>
+    <p class="note">The last 30 theories stay here on this device. Keep one and it stays until you delete it.</p>
+  </aside>
+</div>
+<div id="toast" class="toast" role="status" hidden><span id="toastText"></span><button id="undo" type="button" hidden>Undo</button></div>
+<noscript>This page needs JavaScript to invent its nonsense.</noscript>
+<script src="photos.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
