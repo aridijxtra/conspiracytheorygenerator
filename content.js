@@ -12,41 +12,39 @@
    --------------------------------------------------------------- */
 
 const SUBJECTS = [            // plural: true bij meervoud
-  { id: "aliens",   text: "aliens", plural: true },
-  { id: "pigeons",  text: "the International Pigeon Council" },
-  { id: "gnomes",   text: "the Garden Gnome Alliance" },
-  { id: "umbrella", text: "Big Umbrella" },
-  { id: "wizards",  text: "the Society of Retired Wizards" },
-  { id: "cat",      text: "your neighbour's cat" },
-  { id: "scissors", text: "the left-handed scissors lobby" },
-  { id: "dolphins", text: "undercover dolphins", plural: true }
+  { id: "president", text: "the President" },
+  { id: "techboss",  text: "a tech billionaire" },
+  { id: "queen",     text: "the Queen" },
+  { id: "socialboss", text: "the boss of social media" },
+  { id: "aliens",    text: "aliens", plural: true },
+  { id: "pharma",    text: "Big Pharma" }
 ];
 
 const VERBS = [               // one = enkelvoud, many = meervoud
-  { id: "control", one: "secretly controls {o}",               many: "secretly control {o}" },
-  { id: "hide",    one: "is hiding the truth about {o}",       many: "are hiding the truth about {o}" },
-  { id: "invent",  one: "invented {o}",                        many: "invented {o}" },
-  { id: "copy",    one: "is replacing {o} with a cheap copy",  many: "are replacing {o} with a cheap copy" },
-  { id: "laser",   one: "is building a giant laser to move {o}", many: "are building a giant laser to move {o}" },
-  { id: "mole",    one: "is working with mole people to steal {o}", many: "are working with mole people to steal {o}" }
+  { id: "control", one: "secretly controls {o}", many: "secretly control {o}" },
+  { id: "laser",   one: "is building a giant laser to control {o}", many: "are building a giant laser to control {o}" },
+  { id: "clones",  one: "is replacing world leaders with clones to control {o}", many: "are replacing world leaders with clones to control {o}" },
+  { id: "crypto",  one: "invented cryptocurrency to buy {o}", many: "invented cryptocurrency to buy {o}" },
+  { id: "hide",    one: "is hiding the truth about {o}", many: "are hiding the truth about {o}" },
+  { id: "chip",    one: "plans to microchip the population with the help of {o}", many: "plan to microchip the population with the help of {o}" },
+  { id: "mole",    one: "is in league with mole people to control {o}", many: "are in league with mole people to control {o}" }
 ];
 
 const OBJECTS = [
-  { id: "coffee",   text: "the world's supply of coffee",     short: "coffee" },
-  { id: "weather",  text: "the weather",                      short: "the weather" },
-  { id: "algo",     text: "every social media algorithm",     short: "your timeline" },
-  { id: "bermuda",  text: "the Bermuda Triangle",             short: "the Bermuda Triangle" },
-  { id: "flat",     text: "the edge of the flat Earth",       short: "the flat Earth" },
-  { id: "artifact", text: "the ancient alien artifacts",      short: "alien artifacts" },
-  { id: "tuesday",  text: "Tuesday afternoons",               short: "Tuesdays" },
-  { id: "socks",    text: "all missing left socks",           short: "missing socks" }
+  { id: "coffee",   text: "the world's supply of coffee", short: "coffee" },
+  { id: "weather",  text: "the weather patterns",         short: "the weather" },
+  { id: "algo",     text: "all social media algorithms",  short: "social media" },
+  { id: "flat",     text: "the flat Earth theory",        short: "the flat Earth theory" },
+  { id: "cure",     text: "the cure for all diseases",    short: "the cure for all diseases" },
+  { id: "bermuda",  text: "the Bermuda Triangle",         short: "the Bermuda Triangle" },
+  { id: "artifact", text: "ancient alien artifacts",      short: "alien artifacts" }
 ];
 
 const PURPOSES = [
   { id: "world",    text: "in order to achieve world domination" },
   { id: "dreams",   text: "to harvest human dreams" },
-  { id: "hats",     text: "in order to sell more tiny hats" },
-  { id: "dolphin",  text: "to impress a dolphin" },
+  { id: "hats",     text: "so they can sell more tiny hats" },
+  { id: "dolphin",  text: "to communicate with dolphins" },
   { id: "bet",      text: "as part of a bet with a rival secret society" },
   { id: "dino",     text: "to prepare for the return of the dinosaurs" },
   { id: "beyond",   text: "for reasons beyond our comprehension" }
@@ -68,8 +66,8 @@ const HEADLINES = [
 
 /* Bijschrift in de foto. */
 const CAPTIONS = [
-  { id: "marked", text: "Original photo ©. The marked area shows that {s} {was} there and lied about it.",
-    trick: "A photo can show a place. It can't show a lie. The caption adds that part." },
+  { id: "marked", text: "Original photo ©. The image shows person X in the background. It proves that X was there and lied.",
+    trick: "Who is person X? A photo can show that someone was there. It can't show a lie. The caption adds that part." },
   { id: "unedited", text: "100% unedited. Look closely: this is the work of {s}.",
     trick: "“Unedited” only sounds honest. Even a real photo proves nothing if the story next to it is invented." },
   { id: "chance", text: "This can't be a coincidence. {S} {was} here.",
@@ -86,7 +84,7 @@ const SOURCES = [
     trick: "Calling something undeniable is not evidence. It is a way to stop your questions." },
   { id: "leaked", text: "Leaked top-secret footage.",
     trick: "“Leaked” explains why nobody can check it. Convenient." },
-  { id: "eyewitness", text: "Based on several eyewitness accounts.",
+  { id: "eyewitness", text: "Impression based on eyewitness accounts.",
     trick: "Which witnesses? How many? You can't ask them anything." },
   { id: "grainy", text: "Grainy satellite imagery confirms it.",
     trick: "The worse the image, the more you fill in yourself. Grainy is a weakness, not a confirmation." },
