@@ -5,6 +5,9 @@ on:
       aantal:
         description: Aantal foto's per categorie (maximaal 60)
         default: "20"
+      categorie:
+        description: Alleen deze categorieën, bijvoorbeeld "microscoop" (leeg = alles)
+        default: ""
 permissions:
   contents: write
 concurrency: fotos
@@ -21,6 +24,7 @@ jobs:
       - run: python tools/fotos_ophalen.py
         env:
           AANTAL: ${{ inputs.aantal }}
+          CATEGORIE: ${{ inputs.categorie }}
       - name: Opslaan in de repository
         if: always()
         run: |

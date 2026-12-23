@@ -8,7 +8,7 @@ from PIL import Image, ImageOps
 # ---- Hier kun je zoektermen (Engels) toevoegen of weghalen ----
 CATEGORIES = {
     "menigte": ["crowd from behind", "crowd aerial view", "large crowd square", "concert crowd silhouette", "stadium crowd"],
-    "toespraak": ["empty lectern", "podium microphone", "microphones press conference", "speaker silhouette stage", "orator statue", "emperor statue"],
+    "toespraak": ["empty lectern", "lectern", "microphones close-up", "empty stage microphone", "megaphone", "Roman orator statue", "equestrian statue"],
     "luchtfoto": ["aerial view buildings", "satellite image city", "aerial industrial area", "aerial photograph landscape", "satellite image desert"],
     "lageresolutie": ["empty street night", "abandoned building", "strange cloud", "old machine", "parking lot", "footprints", "shadow wall", "forest fog"],
     "microscoop": ["electron micrograph", "scanning electron microscope", "pollen microscope", "microscopic crystals", "diatoms microscope"],
@@ -65,7 +65,7 @@ def fetch(url, limit=25_000_000):
 def commons(term):
     q = urllib.parse.urlencode({
         "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 50,
-        "gsrsearch": f"filetype:bitmap {term}", "prop": "imageinfo",
+        "gsrsearch": f"filetype:bitmap haslicense:unrestricted {term}", "prop": "imageinfo",
         "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1280})
     pages = json.loads(fetch("https://commons.wikimedia.org/w/api.php?" + q)).get("query", {}).get("pages", {})
     for p in sorted(pages.values(), key=lambda p: p.get("index", 0)):
@@ -111,10 +111,15 @@ def main():
     OUT.mkdir(exist_ok=True)
     index = OUT / "bronnen.json"
     known = json.loads(index.read_text("utf-8")) if index.exists() else []
-    seen = {k["pagina"] for k in known}
+    # Eerder goedgekeurde en afgekeurde foto's niet nog eens ophalen
+    done = [k for f in (Path("images/bronnen.json"), OUT / "afgekeurd.json") if f.exists() for k in json.loads(f.read_text("utf-8"))]
+    seen = {k["pagina"] for k in known + done}
+    series = {}
     hashes = {k["id"] for k in known}
-    names = list(CATEGORIES)
-    for ci, (cat, terms) in enumerate(CATEGORIES.items()):
+    only = (os.environ.get("CATEGORIE") or "").replace(",", " ").split()
+    names = [c for c in CATEGORIES if not only or c in only]
+    for ci, cat in enumerate(names):
+        terms = CATEGORIES[cat]
         # Eerlijk verdelen: elke categorie krijgt een deel van de resterende tijd
         now = time.monotonic()
         deadline = now + max(0, START + BUDGET - now) / (len(names) - ci)
@@ -145,6 +150,10 @@ def main():
                     if key in seen or (r["w"] and r["w"] < 800):
                         continue
                     seen.add(key)
+                    # Hooguit twee foto's uit dezelfde reeks
+                    name = re.sub(r"[^a-z]", "", r["title"].lower().removeprefix("file:"))[:18]
+                    if name and series.get(name, 0) >= 2:
+                        skip("reeks"); continue
                     try:
                         data, why = process(fetch(r["img"]), cat == "lageresolutie")
                     except Exception as e:
@@ -158,6 +167,7 @@ def main():
                     (OUT / f"{pid}.jpg").write_bytes(data)
                     known.append({"id": pid, "categorie": cat, "zoekterm": term, "titel": r["title"], "maker": r["maker"],
                                   "licentie": r["licentie"], "pagina": key})
+                    series[name] = series.get(name, 0) + 1
                     got += 1; n += 1
         index.write_text(json.dumps(known, ensure_ascii=False, indent=1), "utf-8")
         log(f"{cat}: {got} foto's, overgeslagen: {skipped}")
